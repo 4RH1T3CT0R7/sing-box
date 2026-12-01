@@ -265,6 +265,11 @@ type AutoSelector struct {
 	lastKickAt       time.Time
 	recentDialFails  map[string]time.Time
 
+	networkIndex       int
+	networkEnvironment uint64
+	sweepPending       bool
+	lastSweepAt        time.Time
+
 	connAccess    sync.Mutex
 	connOK        bool
 	connCheckedAt time.Time
@@ -530,8 +535,10 @@ func (s *AutoSelector) Start(stage adapter.StartStage, scope *adapter.Scope) err
 	case adapter.StartStateStart:
 		return s.start()
 	case adapter.StartStateStarted:
+		index, environment := s.currentNetwork()
 		s.access.Lock()
 		s.started = true
+		s.observeNetworkLocked(index, environment)
 		s.access.Unlock()
 		scope.Add(s.shutdown)
 		go s.loop()
@@ -777,6 +784,7 @@ func (s *AutoSelector) loop() {
 		}
 		lastRound = now
 		s.runRound(urgent)
+		s.sweepStale()
 		s.access.Lock()
 		s.nextRoundAt = time.Now().Add(s.interval)
 		s.access.Unlock()
@@ -801,15 +809,21 @@ func (s *AutoSelector) requestRound() {
 	}
 }
 
-// InterfaceUpdated pulls an urgent round forward when the default network changes or the platform resets it:
-// health measured on the previous network says little about this one. Not debounced like requestRound, since a
-// kick that landed just before the change probed the old network. While suspended, recovery watches the network.
+// InterfaceUpdated pulls an urgent round forward when the default network changes or the platform resets it. A move
+// to another network also retires what was measured on the old one and schedules a sweep of the members the urgent
+// round does not reach; a reset on the same network does neither, since platforms reset on every wake. Not debounced
+// like requestRound, since a kick that landed just before the change probed the old network. While suspended,
+// recovery watches the network.
 func (s *AutoSelector) InterfaceUpdated(_ context.Context) {
 	now := time.Now()
 	paused := s.pause.IsPaused()
+	index, environment := s.currentNetwork()
 	s.access.Lock()
-	for _, health := range s.members {
-		health.networkAt = now
+	if s.started && s.observeNetworkLocked(index, environment) {
+		for _, health := range s.members {
+			health.networkAt = now
+		}
+		s.sweepPending = true
 	}
 	if paused || !s.started || s.suspended {
 		s.access.Unlock()
@@ -821,6 +835,33 @@ func (s *AutoSelector) InterfaceUpdated(_ context.Context) {
 	case s.kick <- struct{}{}:
 	default:
 	}
+}
+
+// currentNetwork identifies the network behind the default route: the interface index tells another interface, the
+// environment (gateways, SSID) another network on the same one. Zero means unknown.
+func (s *AutoSelector) currentNetwork() (int, uint64) {
+	if s.network == nil {
+		return 0, 0
+	}
+	defaultInterface := s.network.DefaultNetworkInterface()
+	if defaultInterface == nil {
+		return 0, 0
+	}
+	return defaultInterface.Index, s.network.NetworkEnvironment()
+}
+
+// observeNetworkLocked records the current network and reports whether it differs from the last one seen. An unknown
+// value is no evidence either way, so it neither counts as a change nor replaces what was known.
+func (s *AutoSelector) observeNetworkLocked(index int, environment uint64) bool {
+	changed := s.networkIndex != 0 && index != 0 && index != s.networkIndex ||
+		s.networkEnvironment != 0 && environment != 0 && environment != s.networkEnvironment
+	if index != 0 {
+		s.networkIndex = index
+	}
+	if environment != 0 {
+		s.networkEnvironment = environment
+	}
+	return changed
 }
 
 // watchLoop re-probes the selected member, and only that one, on its own short
@@ -864,13 +905,15 @@ func (s *AutoSelector) watchLoop() {
 }
 
 func (s *AutoSelector) watchSelected(detour adapter.Outbound) {
+	startedAt := time.Now()
 	value, err := s.probe(detour)
 	now := time.Now()
 	if value != rttFailed {
 		s.access.Lock()
-		if health, loaded := s.members[detour.Tag()]; loaded {
-			// At most one sample per interval, or a member's own traffic would fill its ring with loaded samples.
-			if now.Sub(health.lastProbe) >= s.interval {
+		if health, loaded := s.members[detour.Tag()]; loaded && !startedAt.Before(health.networkAt) {
+			// At most one sample per interval, or a member's own traffic would fill its ring with loaded samples. The
+			// first one on a new network always counts.
+			if now.Sub(health.lastProbe) >= s.interval || !health.lastProbe.After(health.networkAt) {
 				health.put(value, now)
 			} else {
 				health.lastOK = now
@@ -890,7 +933,13 @@ func (s *AutoSelector) watchSelected(detour adapter.Outbound) {
 	// buy is an immediate round over the active tier, so the answer comes in
 	// seconds rather than at the next tick.
 	s.access.Lock()
-	if health, loaded := s.members[detour.Tag()]; loaded {
+	health, loaded := s.members[detour.Tag()]
+	if loaded && startedAt.Before(health.networkAt) {
+		// The network changed under the probe, and the change has already pulled a round forward.
+		s.access.Unlock()
+		return
+	}
+	if loaded {
 		health.put(rttFailed, now)
 		if err != nil {
 			health.lastDialErr = err.Error()
@@ -924,6 +973,7 @@ func (s *AutoSelector) recoveringLocked() adapter.Outbound {
 // confirmRecovery checks a recovering member at the watch rate, so moving back up takes failback_checks watch
 // intervals rather than as many rounds.
 func (s *AutoSelector) confirmRecovery(detour adapter.Outbound) {
+	startedAt := time.Now()
 	value, err := s.probe(detour)
 	if value == rttFailed && isLocalNetworkError(err) {
 		go s.assessOutage()
@@ -933,7 +983,7 @@ func (s *AutoSelector) confirmRecovery(detour adapter.Outbound) {
 	s.access.Lock()
 	defer s.access.Unlock()
 	health, loaded := s.members[detour.Tag()]
-	if !loaded {
+	if !loaded || startedAt.Before(health.networkAt) {
 		return
 	}
 	health.put(value, now)
@@ -991,10 +1041,11 @@ func (s *AutoSelector) roundBatch(urgent bool) []string {
 }
 
 type probeResult struct {
-	tag   string
-	value time.Duration
-	err   error
-	at    time.Time
+	tag       string
+	value     time.Duration
+	err       error
+	at        time.Time
+	startedAt time.Time
 }
 
 func (s *AutoSelector) runRound(urgent bool) {
@@ -1008,6 +1059,55 @@ func (s *AutoSelector) runRound(urgent bool) {
 		return
 	}
 	s.commitRound(results, startedAt)
+}
+
+// sweepStale probes every member not yet probed since the last network change. The urgent round after a change only
+// covers the active tier, and the bench rotation can take half an hour, yet a member that works only on the new
+// network is exactly the one the old ranking left on the bench. It commits a batch at a time, so a working member
+// is picked as soon as it answers. At most once per bench interval, so a flapping network costs at most twice the
+// steady probing; held while the screen is off, and resumed after a suspension.
+func (s *AutoSelector) sweepStale() {
+	if isScreenOff() || s.pause.IsPaused() {
+		return
+	}
+	s.access.Lock()
+	if !s.sweepPending || s.suspended || !s.lastSweepAt.IsZero() && time.Since(s.lastSweepAt) < s.benchInterval {
+		s.access.Unlock()
+		return
+	}
+	s.sweepPending = false
+	var stale []string
+	for _, node := range s.ranked {
+		if health, loaded := s.members[node.tag]; loaded && !health.lastProbe.After(health.networkAt) {
+			stale = append(stale, node.tag)
+		}
+	}
+	s.access.Unlock()
+	if len(stale) > 0 {
+		s.logger.Debug("auto-selector: network changed, probing ", len(stale), " members not yet checked on it")
+	}
+	for len(stale) > 0 {
+		batch := stale[:min(len(stale), s.concurrency)]
+		stale = stale[len(batch):]
+		startedAt := time.Now()
+		if results := s.probeBatch(batch, true); len(results) > 0 {
+			s.commitRound(results, startedAt)
+		}
+		select {
+		case <-s.close:
+			return
+		default:
+		}
+		if s.isSuspended() || s.pause.IsPaused() {
+			s.access.Lock()
+			s.sweepPending = true
+			s.access.Unlock()
+			return
+		}
+	}
+	s.access.Lock()
+	s.lastSweepAt = time.Now()
+	s.access.Unlock()
 }
 
 func (s *AutoSelector) probeBatch(batch []string, urgent bool) []probeResult {
@@ -1050,13 +1150,14 @@ func (s *AutoSelector) probeBatch(batch []string, urgent bool) []probeResult {
 			s.access.Lock()
 			s.probesInFlight++
 			s.access.Unlock()
+			startedAt := time.Now()
 			value, err := s.probe(detour)
 			s.access.Lock()
 			s.probesInFlight--
 			s.access.Unlock()
 
 			mu.Lock()
-			results = append(results, probeResult{tag: tag, value: value, err: err, at: time.Now()})
+			results = append(results, probeResult{tag: tag, value: value, err: err, at: time.Now(), startedAt: startedAt})
 			mu.Unlock()
 		}(tag, detour)
 	}
@@ -1191,7 +1292,8 @@ func (s *AutoSelector) commitRound(results []probeResult, startedAt time.Time) {
 	s.access.Lock()
 	for _, result := range results {
 		health, loaded := s.members[result.tag]
-		if !loaded {
+		if !loaded || result.startedAt.Before(health.networkAt) {
+			// A probe that began before the last network change measured the old one.
 			continue
 		}
 		if result.err != nil && isLocalNetworkError(result.err) {
@@ -1215,6 +1317,7 @@ func (s *AutoSelector) commitRound(results []probeResult, startedAt time.Time) {
 	// Reaching here at all means the outage assessment cleared: the local
 	// network is demonstrably usable, whatever the members did.
 	wasSuspended := s.suspended
+	sweep := wasSuspended && s.sweepPending
 	s.suspended = false
 	s.suspendedSince = time.Time{}
 	s.evaluateLocked(now)
@@ -1222,6 +1325,13 @@ func (s *AutoSelector) commitRound(results []probeResult, startedAt time.Time) {
 
 	if wasSuspended {
 		s.logger.Info("auto-selector: local network recovered, resuming health checks")
+	}
+	if sweep {
+		// The network changed while suspended; the loop sweeps after its next round.
+		select {
+		case s.kick <- struct{}{}:
+		default:
+		}
 	}
 }
 

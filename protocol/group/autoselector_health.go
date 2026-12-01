@@ -182,6 +182,15 @@ func rollbackSince(now time.Time, roundStartedAt time.Time) time.Time {
 }
 
 func (h *memberHealth) stats(now time.Time) memberStats {
+	// Samples from before a network change describe another path: once the member has been probed since, only the
+	// newer ones count. Until then the older ones stand in, but never as a best or worst time.
+	current := false
+	for _, s := range h.samples {
+		if s.value != rttUntested && s.at.After(h.networkAt) && now.Sub(s.at) <= h.validity {
+			current = true
+			break
+		}
+	}
 	stats := memberStats{Min: rttFailed}
 	var (
 		sum   time.Duration
@@ -192,6 +201,8 @@ func (h *memberHealth) stats(now time.Time) memberStats {
 		switch {
 		case s.value == rttUntested || now.Sub(s.at) > h.validity:
 			continue
+		case current && !s.at.After(h.networkAt):
+			continue
 		case s.value == rttFailed:
 			stats.Fail++
 			continue
@@ -199,8 +210,7 @@ func (h *memberHealth) stats(now time.Time) memberStats {
 		count++
 		sum += s.value
 		valid = append(valid, s.value)
-		// Samples from before a network change describe another path.
-		if s.at.After(h.networkAt) {
+		if current {
 			stats.Max = max(stats.Max, s.value)
 			stats.Min = min(stats.Min, s.value)
 		}
