@@ -1,8 +1,8 @@
 package masterdns
 
 import (
+	"encoding/binary"
 	"net/netip"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -15,14 +15,19 @@ const (
 )
 
 // ParseResolvers expands resolver entries: "system", an IP, IP:port, [IPv6]:port, a CIDR or CIDR:port.
-// Addresses are de-duplicated by IP with the first port winning and sorted by their string form, like the reference resolver file.
-func ParseResolvers(entries []string) (resolvers []netip.AddrPort, system bool, err error) {
+// Addresses are de-duplicated by IP with the first port winning and kept in input order; those past limit are only counted.
+func ParseResolvers(entries []string, limit int) (resolvers []netip.AddrPort, system bool, skipped int, err error) {
 	seen := make(map[netip.Addr]bool)
 	add := func(addr netip.Addr, port uint16) {
-		if !seen[addr] {
-			seen[addr] = true
-			resolvers = append(resolvers, netip.AddrPortFrom(addr, port))
+		if seen[addr] {
+			return
 		}
+		if len(resolvers) >= limit {
+			skipped++
+			return
+		}
+		seen[addr] = true
+		resolvers = append(resolvers, netip.AddrPortFrom(addr, port))
 	}
 	for _, entry := range entries {
 		entry = strings.TrimSpace(entry)
@@ -35,7 +40,7 @@ func ParseResolvers(entries []string) (resolvers []netip.AddrPort, system bool, 
 		}
 		target, port, err := parseResolverEntry(entry)
 		if err != nil {
-			return nil, false, E.Cause(err, "invalid resolver: ", entry)
+			return nil, false, 0, E.Cause(err, "invalid resolver: ", entry)
 		}
 		if !target.isPrefix {
 			add(target.addr, port)
@@ -43,23 +48,26 @@ func ParseResolvers(entries []string) (resolvers []netip.AddrPort, system bool, 
 		}
 		first, last, err := prefixHostRange(target.prefix)
 		if err != nil {
-			return nil, false, E.Cause(err, "invalid resolver: ", entry)
+			return nil, false, 0, E.Cause(err, "invalid resolver: ", entry)
 		}
 		for addr := first; ; addr = addr.Next() {
+			if len(resolvers) >= limit {
+				skipped += hostCount(addr, last)
+				break
+			}
 			add(addr, port)
 			if addr == last {
 				break
 			}
 		}
 	}
-	keys := make(map[netip.Addr]string, len(resolvers))
-	for _, resolver := range resolvers {
-		keys[resolver.Addr()] = resolver.Addr().String()
-	}
-	slices.SortFunc(resolvers, func(a, b netip.AddrPort) int {
-		return strings.Compare(keys[a.Addr()], keys[b.Addr()])
-	})
-	return resolvers, system, nil
+	return resolvers, system, skipped, nil
+}
+
+// hostCount counts the addresses from first to last of a prefixHostRange, which differ only in their last two bytes.
+func hostCount(first netip.Addr, last netip.Addr) int {
+	from, to := first.As16(), last.As16()
+	return int(binary.BigEndian.Uint16(to[14:])) - int(binary.BigEndian.Uint16(from[14:])) + 1
 }
 
 type resolverTarget struct {

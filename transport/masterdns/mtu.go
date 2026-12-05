@@ -5,6 +5,7 @@ import (
 	"net"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/sagernet/sing-box/transport/masterdns/wire"
@@ -248,8 +249,8 @@ func mtuTestParallelism(parallelism int, resolvers int, rxtxWorkers int) int {
 }
 
 func (c *Client) runMTUScan(ctx context.Context) error {
-	connections := c.balancer.AllConnections()
-	if len(connections) == 0 {
+	total := c.balancer.TotalCount()
+	if total == 0 {
 		return ErrNoValidConnections
 	}
 	uploadCaps := make(map[string]int, len(c.config.Domains))
@@ -257,40 +258,27 @@ func (c *Client) runMTUScan(ctx context.Context) error {
 		uploadCaps[domain] = wire.MaxUploadPayload(domain, c.config.EncryptionMethod)
 	}
 	c.access.Lock()
-	workers := min(mtuTestParallelism(c.config.MTU.TestParallelism, len(c.resolvers), c.settings.RXTXWorkers), len(connections))
+	workers := min(mtuTestParallelism(c.config.MTU.TestParallelism, len(c.resolvers), c.settings.RXTXWorkers), total)
 	c.access.Unlock()
-	c.logger.Info("testing MTU of ", len(connections), " resolver connections, ", workers, " at a time")
-	if workers <= 1 {
-		for _, conn := range connections {
-			if ctx.Err() != nil {
-				return nil
-			}
-			c.testConnectionMTU(ctx, conn, uploadCaps[conn.Domain])
-		}
-	} else {
-		jobs := make(chan Connection, len(connections))
-		var group sync.WaitGroup
-		for range workers {
-			group.Go(func() {
-				for conn := range jobs {
-					if ctx.Err() != nil {
-						return
-					}
-					c.testConnectionMTU(ctx, conn, uploadCaps[conn.Domain])
+	c.logger.Info("testing MTU of ", total, " resolver connections, ", workers, " at a time")
+	var (
+		next  atomic.Int64
+		group sync.WaitGroup
+	)
+	for range workers {
+		group.Go(func() {
+			for ctx.Err() == nil {
+				conn, loaded := c.balancer.connectionAt(int(next.Add(1) - 1))
+				if !loaded {
+					return
 				}
-			})
-		}
-		for _, conn := range connections {
-			select {
-			case <-ctx.Done():
-				close(jobs)
-				group.Wait()
-				return nil
-			case jobs <- conn:
+				c.testConnectionMTU(ctx, conn, uploadCaps[conn.Domain])
 			}
-		}
-		close(jobs)
-		group.Wait()
+		})
+	}
+	group.Wait()
+	if ctx.Err() != nil {
+		return nil
 	}
 	kept, removed, minUpload, minDownload, minUploadChars := OptimizeMTU(c.balancer.ActiveConnections(), c.config.MTU.AutoRemoveLow)
 	for _, conn := range removed {
@@ -301,7 +289,7 @@ func (c *Client) runMTUScan(ctx context.Context) error {
 		return ErrNoValidConnections
 	}
 	c.applySyncedMTU(minUpload, minDownload, minUploadChars)
-	c.logger.Info("MTU test finished: ", len(kept), " of ", len(connections), " resolver connections usable, upload MTU ", minUpload, ", download MTU ", minDownload)
+	c.logger.Info("MTU test finished: ", len(kept), " of ", total, " resolver connections usable, upload MTU ", minUpload, ", download MTU ", minDownload)
 	return nil
 }
 

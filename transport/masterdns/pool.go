@@ -17,7 +17,8 @@ import (
 )
 
 const (
-	maxResponseSize        = 65535
+	// A reference server answers download probes of at most 4096 bytes, under 6.5 KB in base64.
+	maxResponseSize        = 8192
 	maxMismatchedResponses = 64
 	drainGrace             = time.Millisecond
 	pooledConnMaxAge       = 90 * time.Second
@@ -182,10 +183,14 @@ func exchange(ctx context.Context, conn net.Conn, query []byte, timeout time.Dur
 	}
 	for mismatched := 0; ; {
 		n, err := conn.Read(buffer)
-		if err != nil {
+		tooLarge := errors.Is(err, N.ErrPacketTooBig)
+		if err != nil && !tooLarge {
 			return nil, contextError(ctx, err)
 		}
 		if n >= 2 && binary.BigEndian.Uint16(buffer) == expectedID {
+			if tooLarge {
+				return nil, err
+			}
 			return append([]byte(nil), buffer[:n]...), nil
 		}
 		mismatched++
@@ -195,6 +200,7 @@ func exchange(ctx context.Context, conn net.Conn, query []byte, timeout time.Dur
 	}
 }
 
+// drainResponses drops leftovers; Windows fails the read of a datagram longer than the buffer with ErrPacketTooBig but consumes it.
 func drainResponses(conn net.Conn, buffer []byte) error {
 	for range maxMismatchedResponses * 2 {
 		err := conn.SetReadDeadline(time.Now().Add(drainGrace))
@@ -202,7 +208,7 @@ func drainResponses(conn net.Conn, buffer []byte) error {
 			return err
 		}
 		_, err = conn.Read(buffer)
-		if err != nil {
+		if err != nil && !errors.Is(err, N.ErrPacketTooBig) {
 			var netErr net.Error
 			if errors.As(err, &netErr) && netErr.Timeout() {
 				return nil

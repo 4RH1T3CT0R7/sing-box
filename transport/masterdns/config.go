@@ -47,11 +47,16 @@ const (
 	DefaultMTUTestParallelism     = 32
 )
 
+// maxConnections bounds the domain and resolver pairs, since every pair is a connection of the balancer.
+const maxConnections = 65536
+
 type Config struct {
 	// Domains are lower-case without the trailing dot, longest first.
 	Domains []string
-	// Resolvers are sorted by address string; SystemResolver asks for the system DNS servers to be added at start.
-	Resolvers              []netip.AddrPort
+	// Resolvers keep the input order; SystemResolver asks for the system DNS servers to be added at start.
+	Resolvers []netip.AddrPort
+	// SkippedResolvers counts the resolvers left out by maxConnections.
+	SkippedResolvers       int
 	SystemResolver         bool
 	Mode                   Mode
 	EncryptionMethod       cipher.Method
@@ -85,7 +90,7 @@ func NewConfig(options option.MasterDNSOutboundOptions) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	config.Resolvers, config.SystemResolver, err = ParseResolvers(options.Resolvers)
+	config.Resolvers, config.SystemResolver, config.SkippedResolvers, err = ParseResolvers(options.Resolvers, max(maxConnections/len(config.Domains), 1))
 	if err != nil {
 		return Config{}, err
 	}

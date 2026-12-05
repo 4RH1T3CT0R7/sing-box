@@ -7,7 +7,6 @@ import (
 	"net"
 	"net/netip"
 	"slices"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -86,6 +85,9 @@ func NewClient(ctx context.Context, logger logger.ContextLogger, config Config, 
 	client, err := newClient(logger, config, dialer)
 	if err != nil {
 		return nil, err
+	}
+	if config.SkippedResolvers > 0 {
+		logger.Warn("skipped ", config.SkippedResolvers, " resolvers: at most ", maxConnections, " domain and resolver pairs are used")
 	}
 	if config.SystemResolver {
 		client.system, err = systemdns.NewSource(ctx)
@@ -445,9 +447,6 @@ func mergeResolvers(resolvers []netip.AddrPort, system []M.Socksaddr) []netip.Ad
 		seen[addr] = true
 		merged = append(merged, netip.AddrPortFrom(addr, server.Port))
 	}
-	slices.SortFunc(merged, func(a, b netip.AddrPort) int {
-		return strings.Compare(a.Addr().String(), b.Addr().String())
-	})
 	return merged
 }
 

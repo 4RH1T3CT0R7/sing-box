@@ -606,6 +606,15 @@ func (b *Balancer) AllConnections() []Connection {
 	return connections
 }
 
+func (b *Balancer) connectionAt(index int) (Connection, bool) {
+	b.access.RLock()
+	defer b.access.RUnlock()
+	if index >= len(b.connections) {
+		return Connection{}, false
+	}
+	return b.connections[index], true
+}
+
 func (b *Balancer) NextInactiveForHealthCheck(now time.Time, minInterval time.Duration) (Connection, bool) {
 	b.access.Lock()
 	defer b.access.Unlock()
@@ -963,31 +972,46 @@ func (b *Balancer) lowestScoreLocked(count int, scorer func(int) uint64) []Conne
 		index int
 		score uint64
 	}
-	ordered := b.rotatedActiveLocked(count)
-	scored := make([]scoredIndex, total)
-	for i, index := range ordered {
-		scored[i] = scoredIndex{index: index, score: scorer(index)}
+	// One pass keeps the lowest scores sorted, ties in rotated order; the scratch is per call since readers run concurrently.
+	var scratch [16]scoredIndex
+	top := scratch[:0]
+	if count > len(scratch) {
+		top = make([]scoredIndex, 0, count)
 	}
-	for i := 0; i < count && i < total; i++ {
-		minimum := i
-		for j := i + 1; j < total; j++ {
-			if scored[j].score < scored[minimum].score {
-				minimum = j
-			}
+	start := b.rotationLocked(count)
+	for i := range total {
+		index := b.activeIDs[(start+i)%total]
+		score := scorer(index)
+		if len(top) == count && score >= top[count-1].score {
+			continue
 		}
-		scored[i], scored[minimum] = scored[minimum], scored[i]
+		position := len(top)
+		for position > 0 && top[position-1].score > score {
+			position--
+		}
+		if len(top) < count {
+			top = append(top, scoredIndex{})
+		}
+		copy(top[position+1:], top[position:len(top)-1])
+		top[position] = scoredIndex{index: index, score: score}
 	}
-	selected := make([]Connection, count)
-	for i := range count {
-		selected[i] = b.connections[scored[i].index]
+	selected := make([]Connection, len(top))
+	for i, entry := range top {
+		selected[i] = b.connections[entry.index]
 	}
 	return selected
 }
 
 func (b *Balancer) bestScoredLocked(scorer func(int) uint64, excludeKey string) (Connection, bool) {
+	total := len(b.activeIDs)
+	if total == 0 {
+		return Connection{}, false
+	}
 	best := -1
 	var bestScore uint64
-	for _, index := range b.rotatedActiveLocked(1) {
+	start := b.rotationLocked(1)
+	for i := range total {
+		index := b.activeIDs[(start+i)%total]
 		if excludeKey != "" && b.connections[index].Key == excludeKey {
 			continue
 		}
@@ -1011,27 +1035,23 @@ func (b *Balancer) roundRobinBestLocked() (Connection, bool) {
 }
 
 func (b *Balancer) roundRobinBestExcludingLocked(excludeKey string) (Connection, bool) {
-	for _, index := range b.rotatedActiveLocked(1) {
-		if b.connections[index].Key == excludeKey {
-			continue
+	total := len(b.activeIDs)
+	if total == 0 {
+		return Connection{}, false
+	}
+	start := b.rotationLocked(1)
+	for i := range total {
+		index := b.activeIDs[(start+i)%total]
+		if b.connections[index].Key != excludeKey {
+			return b.connections[index], true
 		}
-		return b.connections[index], true
 	}
 	return Connection{}, false
 }
 
-func (b *Balancer) rotatedActiveLocked(step int) []int {
-	total := len(b.activeIDs)
-	if total == 0 {
-		return nil
-	}
-	step = max(step, 1)
-	start := int((b.rrCounter.Add(uint64(step)) - uint64(step)) % uint64(total))
-	ordered := make([]int, total)
-	for i := range total {
-		ordered[i] = b.activeIDs[(start+i)%total]
-	}
-	return ordered
+// rotationLocked advances the round-robin counter by step and returns where to start a scan of the non-empty active list.
+func (b *Balancer) rotationLocked(step int) int {
+	return int((b.rrCounter.Add(uint64(step)) - uint64(step)) % uint64(len(b.activeIDs)))
 }
 
 func (b *Balancer) hasLossSignalLocked() bool {
