@@ -28,6 +28,7 @@ const (
 const (
 	unansweredThreshold = 8
 	silenceThreshold    = 2 * time.Second
+	trialCopyLimit      = 8
 	initDownDelay       = time.Second
 	maxDownDelay        = 30 * time.Second
 	maxMessageSize      = 4096
@@ -82,15 +83,16 @@ func newResolverTransport(config transportConfig, options ResolverOptions, handl
 }
 
 type resolver struct {
-	options    ResolverOptions
-	transport  resolverTransport
-	generation uint64
-	unanswered int
-	lastActive time.Time
-	downUntil  time.Time
-	downDelay  time.Duration
-	trial      bool
-	failed     bool
+	options     ResolverOptions
+	transport   resolverTransport
+	generation  uint64
+	unanswered  int
+	lastActive  time.Time
+	downUntil   time.Time
+	downDelay   time.Duration
+	trial       bool
+	trialCopies int
+	failed      bool
 }
 
 type resolverHandle struct {
@@ -111,16 +113,17 @@ func (h *resolverHandle) handleError(err error) {
 
 // With a single resolver every query goes to it, as in the references.
 type resolverSet struct {
-	config    transportConfig
-	options   []ResolverOptions
-	system    func() []M.Socksaddr
-	strategy  string
-	onFailure func(error)
-	conn      *packetConn
-	access    sync.Mutex
-	resolvers []*resolver
-	next      int
-	closed    bool
+	config     transportConfig
+	options    []ResolverOptions
+	system     func() []M.Socksaddr
+	strategy   string
+	onFailure  func(error)
+	conn       *packetConn
+	access     sync.Mutex
+	resolvers  []*resolver
+	next       int
+	lastRetire time.Time
+	closed     bool
 }
 
 func newResolverSet(config transportConfig, options []ResolverOptions, system func() []M.Socksaddr, strategy string, onFailure func(error)) *resolverSet {
@@ -242,6 +245,14 @@ func (s *resolverSet) writeQuery(query []byte) {
 func (s *resolverSet) selectTransports(now time.Time) (targets []resolverTransport, staleTransports []resolverTransport) {
 	s.access.Lock()
 	defer s.access.Unlock()
+	if now.Sub(s.lastRetire) >= udpWorkerIdleTimeout {
+		s.lastRetire = now
+		for _, r := range s.resolvers {
+			if transport, isExchange := r.transport.(*udpExchangeTransport); isExchange {
+				transport.retireIdle(now)
+			}
+		}
+	}
 	var available, trial []*resolver
 	for _, r := range s.resolvers {
 		selectable, staleTransport := s.selectableLocked(r, now)
@@ -279,8 +290,16 @@ func (s *resolverSet) selectTransports(now time.Time) (targets []resolverTranspo
 		s.next++
 		available = available[index : index+1]
 	}
-	// A resolver back from a down period gets copies until it answers, so a dead one adds no stall.
-	for _, r := range append(available, trial...) {
+	for _, r := range available {
+		r.unanswered++
+		targets = append(targets, r.transport)
+	}
+	// A resolver back from a down period gets a few copies until it answers, so a dead one adds no stall.
+	for _, r := range trial {
+		if r.trialCopies >= trialCopyLimit {
+			continue
+		}
+		r.trialCopies++
 		r.unanswered++
 		targets = append(targets, r.transport)
 	}
@@ -300,6 +319,7 @@ func (s *resolverSet) selectableLocked(r *resolver, now time.Time) (bool, resolv
 			s.openLocked(r)
 		}
 		r.trial = true
+		r.trialCopies = 0
 		// One more unanswered query after a quiet trial window takes it down again.
 		r.unanswered = unansweredThreshold - 1
 		r.lastActive = now

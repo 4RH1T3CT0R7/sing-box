@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/binary"
 	"net"
+	"slices"
 	"sync"
 	"time"
 
@@ -11,11 +12,12 @@ import (
 )
 
 const (
-	udpWorkers         = 100
-	udpResponseTimeout = 500 * time.Millisecond
-	udpInitBackoff     = 100 * time.Millisecond
-	udpMaxBackoff      = 5 * time.Second
-	tcpFallbackTimeout = 10 * time.Second
+	udpMaxWorkers        = 100
+	udpWorkerIdleTimeout = 15 * time.Second
+	udpResponseTimeout   = 500 * time.Millisecond
+	udpInitBackoff       = 100 * time.Millisecond
+	udpMaxBackoff        = 5 * time.Second
+	tcpFallbackTimeout   = 10 * time.Second
 )
 
 func udpDestination(server M.Socksaddr) net.Addr {
@@ -145,11 +147,20 @@ type udpExchangeTransport struct {
 	handler     resolverHandler
 	queue       chan []byte
 	wg          sync.WaitGroup
+	access      sync.Mutex
+	idle        []udpExchangeWorker
+	workers     int
+	closed      bool
+}
+
+type udpExchangeWorker struct {
+	wake      chan []byte
+	idleSince time.Time
 }
 
 func newUDPExchangeTransport(config transportConfig, options ResolverOptions, handler resolverHandler) *udpExchangeTransport {
 	ctx, cancel := context.WithCancel(config.ctx)
-	t := &udpExchangeTransport{
+	return &udpExchangeTransport{
 		ctx:         ctx,
 		cancel:      cancel,
 		config:      config,
@@ -158,49 +169,98 @@ func newUDPExchangeTransport(config transportConfig, options ResolverOptions, ha
 		handler:     handler,
 		queue:       make(chan []byte, config.queueSize),
 	}
-	t.wg.Add(udpWorkers)
-	for range udpWorkers {
-		go t.worker()
-	}
-	return t
 }
 
+// Queries wait in the queue only while every worker is busy, and a busy worker checks it before parking.
 func (t *udpExchangeTransport) writeMessage(message []byte) {
+	t.access.Lock()
+	if t.closed {
+		t.access.Unlock()
+		return
+	}
+	if len(t.idle) > 0 {
+		worker := t.idle[len(t.idle)-1]
+		t.idle = t.idle[:len(t.idle)-1]
+		t.access.Unlock()
+		worker.wake <- message
+		return
+	}
+	if t.workers < udpMaxWorkers {
+		t.workers++
+		t.wg.Add(1)
+		t.access.Unlock()
+		go t.worker(message)
+		return
+	}
 	select {
 	case t.queue <- message:
 	default:
 	}
+	t.access.Unlock()
 }
 
 func (t *udpExchangeTransport) close() {
+	t.access.Lock()
+	t.closed = true
+	t.access.Unlock()
 	t.cancel()
 	t.wg.Wait()
 }
 
-func (t *udpExchangeTransport) worker() {
+func (t *udpExchangeTransport) retireIdle(now time.Time) {
+	t.access.Lock()
+	defer t.access.Unlock()
+	var retired int
+	for retired < len(t.idle) && now.Sub(t.idle[retired].idleSince) >= udpWorkerIdleTimeout {
+		close(t.idle[retired].wake)
+		retired++
+	}
+	t.idle = slices.Delete(t.idle, 0, retired)
+	t.workers -= retired
+}
+
+func (t *udpExchangeTransport) worker(query []byte) {
 	defer t.wg.Done()
 	buffer := make([]byte, maxMessageSize)
+	wake := make(chan []byte, 1)
 	backoff := udpInitBackoff
 	for {
-		var query []byte
-		select {
-		case <-t.ctx.Done():
-			return
-		case query = <-t.queue:
-		}
 		err := t.exchange(query, buffer)
 		if err == nil {
 			backoff = udpInitBackoff
-			continue
+		} else {
+			timer := time.NewTimer(backoff)
+			select {
+			case <-t.ctx.Done():
+				timer.Stop()
+				return
+			case <-timer.C:
+			}
+			backoff = min(backoff*2, udpMaxBackoff)
 		}
-		timer := time.NewTimer(backoff)
-		select {
-		case <-t.ctx.Done():
-			timer.Stop()
+		var loaded bool
+		query, loaded = t.next(wake)
+		if !loaded {
 			return
-		case <-timer.C:
 		}
-		backoff = min(backoff*2, udpMaxBackoff)
+	}
+}
+
+func (t *udpExchangeTransport) next(wake chan []byte) ([]byte, bool) {
+	t.access.Lock()
+	select {
+	case query := <-t.queue:
+		t.access.Unlock()
+		return query, true
+	default:
+	}
+	t.idle = append(t.idle, udpExchangeWorker{wake: wake, idleSince: time.Now()})
+	t.access.Unlock()
+	select {
+	case <-t.ctx.Done():
+		return nil, false
+	case query, loaded := <-wake:
+		return query, loaded
 	}
 }
 
