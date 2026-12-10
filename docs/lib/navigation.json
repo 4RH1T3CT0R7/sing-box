@@ -151,7 +151,8 @@
       "ikev2-client",
       "ikev2-server",
       "masque-client",
-      "masque-server"
+      "masque-server",
+      "sstp"
     ]
   },
   "configuration/inbound": {
