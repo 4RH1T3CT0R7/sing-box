@@ -259,7 +259,9 @@ Ikke begrænset, hvis feltet er tomt.
 
 #### auth_user
 
-Brugernavn, se de enkelte inbounds for detaljer.
+Match det godkendte brugernavn. Se de enkelte inbounds for detaljer.
+
+For trafik, som sing-box dirigerer, matcher `auth_user` værdien af `users.username` på `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) og `openvpn-server` (TLS med brugernavn og adgangskode).
 
 #### protocol
 

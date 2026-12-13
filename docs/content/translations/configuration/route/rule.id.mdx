@@ -259,7 +259,9 @@ Tidak dibatasi jika kosong.
 
 #### auth_user
 
-Nama pengguna, lihat masing-masing inbound untuk detailnya.
+Cocokkan nama pengguna yang telah diautentikasi. Lihat dokumentasi setiap inbound untuk detailnya.
+
+Untuk lalu lintas yang dirutekan oleh sing-box, `auth_user` mencocokkan `users.username` pada `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2), dan `openvpn-server` (TLS dengan nama pengguna dan kata sandi).
 
 #### protocol
 

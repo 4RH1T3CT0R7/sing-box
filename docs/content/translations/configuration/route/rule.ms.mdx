@@ -259,7 +259,9 @@ Tidak terhad jika kosong.
 
 #### auth_user
 
-Nama pengguna, lihat setiap inbound untuk butiran.
+Padankan nama pengguna yang telah disahkan. Lihat setiap inbound untuk butiran.
+
+Untuk trafik yang dihalakan oleh sing-box, `auth_user` memadankan nilai `users.username` pada `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) dan `openvpn-server` (TLS dengan nama pengguna dan kata laluan).
 
 #### protocol
 

@@ -259,7 +259,9 @@ Inte begränsat om fältet är tomt.
 
 #### auth_user
 
-Användarnamn, se respektive inbound för mer information.
+Matchar den autentiserade användarens användarnamn. Se respektive inbound för mer information.
+
+För trafik som dirigeras av sing-box matchar `auth_user` värdet i `users.username` för `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) och `openvpn-server` (TLS med användarnamn och lösenord).
 
 #### protocol
 

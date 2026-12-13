@@ -4,6 +4,12 @@ title: OpenVPN-server
 
 <Callout type="info" title="Sedan sing-box 1.14.0" />
 
+<Callout type="info" title="Ändringar i sing-box 1.15.0">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
 ## Struktur [#structure]
 
 ```json
@@ -21,15 +27,16 @@ title: OpenVPN-server
   "remote": "",
   "remote_port": 0,
   "max_clients": 1024,
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "peer_address": "",
   "peer_address_ipv6": "",
   "topology": "subnet",
   "duplicate_cn": false,
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "static_key": [],
@@ -224,6 +231,20 @@ Användarnamn.
 ### users.password
 
 Lösenord.
+
+### users.address
+
+<Callout type="info" title="Sedan sing-box 1.15.0" />
+
+Ett eller flera CIDR-prefix som är reserverade för den här användaren. Varje prefix måste ligga helt inom ett av tunnelnätverken i [address](#address). Prefix som reserverats för användare får inte överlappa varandra.
+
+Servern tilldelar enskilda adresser. Använd `/32` eller `/128` för att reservera en enda adress. Samtidiga sessioner behöver separata adresser.
+
+Den gemensamma adresspoolen omfattar inga reserverade prefix. Servern använder den endast för IP-versioner som saknas i användarens `users.address`.
+
+Att reservera adresser innebär inte att rutter annonseras eller att åtkomst till andra nätverk beviljas.
+
+Med `net30` kan endast den tredje adressen i varje `/30`-block tilldelas en klient, till exempel `10.8.0.6` i blocket `10.8.0.4/30`.
 
 ### static_key
 

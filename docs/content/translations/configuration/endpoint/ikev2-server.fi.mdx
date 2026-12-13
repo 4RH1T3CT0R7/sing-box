@@ -27,8 +27,9 @@ title: IKEv2-palvelin
   "pre_shared_key": "",
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "client_certificate": [],
@@ -43,7 +44,7 @@ title: IKEv2-palvelin
   "dpd_interval": "2m",
   "ike_lifetime": "4h",
   "child_lifetime": "2h",
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "advertise_routes": [],
   "dns": [],
   "split_dns_domains": [],
@@ -147,6 +148,16 @@ Vähintään yksi kentistä `pre_shared_key`, `users`, `client_certificate` tai 
 Hyväksy EAP-MSCHAPv2-käyttäjät.
 
 Vaatii palvelinvarmenteen.
+
+### users.address
+
+Yksi tai useampi tälle käyttäjälle varattu CIDR-etuliite. Kunkin etuliitteen on kuuluttava johonkin [address](#address)-kentässä määritettyyn tunneliverkkoon. Käyttäjille varatut etuliitteet eivät saa olla päällekkäisiä.
+
+Palvelin jakaa yksittäisiä osoitteita. Voit varata yhden osoitteen etuliitteellä `/32` tai `/128`. Jokainen samanaikainen istunto tarvitsee oman osoitteensa.
+
+Kaikki varatut etuliitteet jätetään yhteisen osoitejoukon ulkopuolelle. Palvelin käyttää yhteistä osoitejoukkoa vain niille IP-versioille, joita ei ole määritetty tämän käyttäjän `users.address`-kentässä.
+
+Osoitteiden varaaminen ei ilmoita reittejä eikä anna pääsyä muihin verkkoihin.
 
 ### client_certificate
 

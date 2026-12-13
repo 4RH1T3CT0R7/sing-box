@@ -259,7 +259,9 @@ Sem limite se estiver vazio.
 
 #### auth_user
 
-Nome de utilizador; consulte cada entrada para obter mais detalhes.
+Corresponde ao nome do utilizador autenticado. Consulte a descrição de cada entrada para obter mais detalhes.
+
+Para o tráfego encaminhado pelo sing-box, `auth_user` corresponde ao valor de `users.username` em `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) e `openvpn-server` (TLS com nome de utilizador e palavra-passe).
 
 #### protocol
 

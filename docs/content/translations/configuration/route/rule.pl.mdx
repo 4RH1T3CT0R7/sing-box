@@ -259,7 +259,9 @@ Brak ograniczeń, jeśli puste.
 
 #### auth_user
 
-Nazwa użytkownika, szczegóły zobacz w opisie poszczególnych połączeń przychodzących.
+Dopasowuje nazwę uwierzytelnionego użytkownika. Szczegóły znajdziesz w opisie poszczególnych połączeń przychodzących.
+
+W przypadku ruchu kierowanego przez sing-box reguła `auth_user` dopasowuje wartość `users.username` na serwerach `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) i `openvpn-server` (TLS z nazwą użytkownika i hasłem).
 
 #### protocol
 

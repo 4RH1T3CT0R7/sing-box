@@ -259,7 +259,9 @@ Ni omejeno, če je prazno.
 
 #### auth_user
 
-Uporabniško ime; podrobnosti so pri posamezni dohodni povezavi.
+Preveri ujemanje uporabniškega imena overjenega uporabnika. Podrobnosti so v opisu posamezne dohodne povezave.
+
+Pri prometu, ki ga usmerja sing-box, `auth_user` preverja ujemanje z vrednostjo `users.username` na strežnikih `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) in `openvpn-server` (TLS z uporabniškim imenom in geslom).
 
 #### protocol
 

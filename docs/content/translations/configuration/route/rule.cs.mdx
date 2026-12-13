@@ -259,7 +259,9 @@ Bez omezení, pokud je prázdné.
 
 #### auth_user
 
-Uživatelské jméno, podrobnosti viz jednotlivá příchozí spojení.
+Porovnává jméno ověřeného uživatele. Podrobnosti viz jednotlivá příchozí spojení.
+
+U provozu směrovaného přes sing-box se `auth_user` porovnává s `users.username` u `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) a `openvpn-server` (TLS s uživatelským jménem a heslem).
 
 #### protocol
 

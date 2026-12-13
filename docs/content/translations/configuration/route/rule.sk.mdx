@@ -259,7 +259,9 @@ Bez obmedzenia, ak je prázdne.
 
 #### auth_user
 
-Používateľské meno, podrobnosti pozrite pri jednotlivých prichádzajúcich spojeniach.
+Porovnáva meno overeného používateľa. Podrobnosti nájdete v opise jednotlivých prichádzajúcich spojení.
+
+Pri komunikácii smerovanej cez sing-box porovnáva `auth_user` hodnotu poľa `users.username` na serveroch `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) a `openvpn-server` (TLS s používateľským menom a heslom).
 
 #### protocol
 

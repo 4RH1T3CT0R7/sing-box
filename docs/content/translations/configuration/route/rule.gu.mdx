@@ -259,7 +259,9 @@ title: રૂટ નિયમ
 
 #### auth_user
 
-યુઝરનેમ, વિગતો માટે દરેક ઇનબાઉન્ડ જુઓ.
+પ્રમાણિત યુઝરનેમ મૅચ કરો. વધુ વિગતો માટે દરેક ઇનબાઉન્ડના દસ્તાવેજો જુઓ.
+
+sing-box દ્વારા રૂટ કરાતા ટ્રાફિક માટે `auth_user`ને `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) અને `openvpn-server` (યુઝરનેમ અને પાસવર્ડ સાથે TLS)માં `users.username` સાથે મૅચ કરવામાં આવે છે.
 
 #### protocol
 

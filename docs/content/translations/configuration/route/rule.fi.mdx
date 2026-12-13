@@ -259,7 +259,9 @@ Ei rajoitettu, jos kenttä on tyhjä.
 
 #### auth_user
 
-Käyttäjätunnus; katso lisätietoja kunkin inboundin sivulta.
+Vertaa todennettua käyttäjätunnusta. Katso lisätietoja kunkin inboundin sivulta.
+
+Kun sing-box reitittää liikennettä, `auth_user`-kenttää verrataan `users.username`-kenttään päätepisteissä `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) ja `openvpn-server` (TLS sekä käyttäjätunnus ja salasana).
 
 #### protocol
 

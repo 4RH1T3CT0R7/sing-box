@@ -27,8 +27,9 @@ Končna točka `ikev2-server` je strežnik IKEv2/IPsec ([RFC 7296](https://datat
   "pre_shared_key": "",
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "client_certificate": [],
@@ -43,7 +44,7 @@ Končna točka `ikev2-server` je strežnik IKEv2/IPsec ([RFC 7296](https://datat
   "dpd_interval": "2m",
   "ike_lifetime": "4h",
   "child_lifetime": "2h",
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "advertise_routes": [],
   "dns": [],
   "split_dns_domains": [],
@@ -147,6 +148,16 @@ Nastavljen mora biti vsaj eden od `pre_shared_key`, `users`, `client_certificate
 Sprejema uporabnike EAP-MSCHAPv2.
 
 Zahteva potrdilo strežnika.
+
+### users.address
+
+Ena ali več predpon CIDR, rezerviranih za tega uporabnika. Vsaka predpona mora biti v celoti znotraj enega od omrežij tunela, navedenih v polju [address](#address). Predpone, rezervirane za uporabnike, se ne smejo prekrivati.
+
+Strežnik dodeljuje posamezne naslove. Za rezervacijo enega naslova uporabite `/32` ali `/128`. Sočasne seje potrebujejo ločene naslove.
+
+Skupni nabor naslovov ne vključuje nobene rezervirane predpone. Strežnik ga uporablja samo za različice IP, ki niso navedene v polju `users.address` tega uporabnika.
+
+Rezervacija naslovov ne oglašuje poti in ne omogoča dostopa do drugih omrežij.
 
 ### client_certificate
 

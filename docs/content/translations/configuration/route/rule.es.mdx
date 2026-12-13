@@ -259,7 +259,9 @@ Sin límite si está vacío.
 
 #### auth_user
 
-Nombre de usuario; consulta cada entrante para más detalles.
+Compara el nombre de usuario autenticado. Consulta la documentación de cada entrante para obtener más información.
+
+En el tráfico que enruta sing-box, `auth_user` se compara con `users.username` en `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) y `openvpn-server` (TLS con nombre de usuario y contraseña).
 
 #### protocol
 

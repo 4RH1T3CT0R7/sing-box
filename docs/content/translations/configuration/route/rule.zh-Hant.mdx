@@ -259,7 +259,9 @@ title: 路由規則
 
 #### auth_user
 
-使用者名稱，詳情請參閱各入站。
+比對已通過驗證的使用者名稱。詳情請參閱各入站的說明。
+
+針對由 sing-box 路由的流量，`auth_user` 會比對 `masque-server`（HTTP）、`ikev2-server`（EAP-MSCHAPv2）和 `openvpn-server`（以使用者名稱和密碼驗證的 TLS 模式）的 `users.username`。
 
 #### protocol
 

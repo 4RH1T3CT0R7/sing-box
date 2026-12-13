@@ -259,7 +259,9 @@ tag ของ[ขาเข้า](/configuration/inbound/)
 
 #### auth_user
 
-ชื่อผู้ใช้ ดูรายละเอียดใน inbound แต่ละรายการ
+จับคู่ชื่อผู้ใช้ที่ผ่านการยืนยันตัวตนแล้ว ดูรายละเอียดในคำอธิบายของแต่ละ inbound
+
+สำหรับการรับส่งข้อมูลที่ sing-box กำหนดเส้นทาง `auth_user` จะจับคู่กับ `users.username` ของ `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) และ `openvpn-server` (TLS ที่ใช้ชื่อผู้ใช้และรหัสผ่าน)
 
 #### protocol
 

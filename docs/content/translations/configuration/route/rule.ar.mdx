@@ -259,7 +259,9 @@ title: قاعدة التوجيه
 
 #### auth_user
 
-اسم المستخدم، راجع كل وارد للتفاصيل.
+مطابقة اسم المستخدم الذي تمت مصادقته. راجع كل وارد للتفاصيل.
+
+بالنسبة إلى حركة المرور التي يوجّهها sing-box، يطابق `auth_user` قيمة `users.username` في `masque-server` (HTTP) و`ikev2-server` (EAP-MSCHAPv2) و`openvpn-server` (TLS مع اسم مستخدم وكلمة مرور).
 
 #### protocol
 

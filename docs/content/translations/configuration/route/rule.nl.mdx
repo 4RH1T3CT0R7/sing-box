@@ -259,7 +259,9 @@ Niet beperkt indien leeg.
 
 #### auth_user
 
-Gebruikersnaam, zie elke inbound voor details.
+Controleer of de geauthenticeerde gebruikersnaam overeenkomt. Zie de beschrijving van elke inbound voor meer informatie.
+
+Voor verkeer dat door sing-box wordt gerouteerd, controleert `auth_user` of de gebruikersnaam overeenkomt met `users.username` op `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) en `openvpn-server` (TLS met gebruikersnaam en wachtwoord).
 
 #### protocol
 

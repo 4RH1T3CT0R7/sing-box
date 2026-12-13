@@ -18,13 +18,14 @@ Punkt końcowy `masque-server` to serwer proxy IP przez HTTP ([RFC 9484](https:/
   "version": [],
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "tls": {},
   "path": "",
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "advertise_routes": [],
   "system": false,
   "name": "",
@@ -62,6 +63,16 @@ Dla wersji `3` wymagany jest TLS.
 Użytkownicy HTTP weryfikowani za pomocą nagłówka `Authorization`.
 
 Jeśli puste, uwierzytelnianie nie jest wymagane.
+
+### users.address
+
+Co najmniej jeden prefiks CIDR zarezerwowany dla tego użytkownika. Każdy prefiks musi mieścić się w jednej z sieci tunelowych określonych w [address](#address). Prefiksy zarezerwowane dla użytkowników nie mogą się pokrywać.
+
+Serwer przydziela pojedyncze adresy. Aby zarezerwować jeden adres, użyj `/32` lub `/128`. Jednoczesne sesje wymagają osobnych adresów.
+
+Wspólna pula nie obejmuje żadnego z zarezerwowanych prefiksów. Serwer korzysta z niej tylko dla wersji IP, których nie uwzględniono w polu `users.address` tego użytkownika.
+
+Rezerwacja adresów nie powoduje rozgłaszania tras ani nie zapewnia dostępu do innych sieci.
 
 ### tls
 

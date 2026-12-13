@@ -4,6 +4,12 @@ title: Poslužitelj OpenVPN
 
 <Callout type="info" title="Od verzije sing-box 1.14.0" />
 
+<Callout type="info" title="Promjene u verziji sing-box 1.15.0">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
 ## Struktura [#structure]
 
 ```json
@@ -21,15 +27,16 @@ title: Poslužitelj OpenVPN
   "remote": "",
   "remote_port": 0,
   "max_clients": 1024,
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "peer_address": "",
   "peer_address_ipv6": "",
   "topology": "subnet",
   "duplicate_cn": false,
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "static_key": [],
@@ -224,6 +231,20 @@ Korisničko ime.
 ### users.password
 
 Lozinka.
+
+### users.address
+
+<Callout type="info" title="Od verzije sing-box 1.15.0" />
+
+Jedan ili više CIDR prefiksa rezerviranih za ovog korisnika. Svaki prefiks mora biti unutar jedne od mreža tunela navedenih u polju [address](#address). Korisnički prefiksi ne smiju se preklapati.
+
+Poslužitelj dodjeljuje pojedinačne adrese. Za rezervaciju jedne adrese upotrijebite `/32` ili `/128`. Istodobne sesije trebaju zasebne adrese.
+
+Zajednički skup adresa ne uključuje rezervirane prefikse. Poslužitelj ga koristi samo za verzije IP-a koje nisu navedene u polju `users.address` ovog korisnika.
+
+Rezervacijom adresa ne oglašavaju se rute niti se dodjeljuje pristup drugim mrežama.
+
+Uz `net30` klijentu se može dodijeliti samo treća adresa svakog bloka `/30`, primjerice `10.8.0.6` u bloku `10.8.0.4/30`.
 
 ### static_key
 

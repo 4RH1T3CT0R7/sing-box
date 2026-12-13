@@ -27,8 +27,9 @@ Endepunktet `ikev2-server` er en IKEv2/IPsec-server ([RFC 7296](https://datatrac
   "pre_shared_key": "",
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "client_certificate": [],
@@ -43,7 +44,7 @@ Endepunktet `ikev2-server` er en IKEv2/IPsec-server ([RFC 7296](https://datatrac
   "dpd_interval": "2m",
   "ike_lifetime": "4h",
   "child_lifetime": "2h",
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "advertise_routes": [],
   "dns": [],
   "split_dns_domains": [],
@@ -147,6 +148,16 @@ Minst ett av `pre_shared_key`, `users`, `client_certificate` eller `client_certi
 Godta EAP-MSCHAPv2-brukere.
 
 Krever et serversertifikat.
+
+### users.address
+
+Ett eller flere CIDR-prefikser som er reservert for denne brukeren. Hvert prefiks må ligge innenfor et av tunnelnettverkene i [address](#address). Brukernes prefikser må ikke overlappe.
+
+Serveren tildeler enkeltadresser. Bruk `/32` eller `/128` for å reservere én adresse. Samtidige økter trenger hver sin adresse.
+
+Alle reserverte prefikser er utelatt fra det felles adresseutvalget. Serveren bruker dette utvalget bare for IP-versjoner som ikke er angitt i brukerens `users.address`.
+
+Når du reserverer adresser, kunngjøres det ingen ruter, og det gis ingen tilgang til andre nettverk.
 
 ### client_certificate
 

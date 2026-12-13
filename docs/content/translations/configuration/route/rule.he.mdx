@@ -259,7 +259,9 @@ title: כלל ניתוב
 
 #### auth_user
 
-שם משתמש; לפרטים ראו כל Inbound.
+התאמה לפי שם המשתמש המאומת. לפרטים נוספים ראו את התיעוד של כל Inbound.
+
+בתעבורה המנותבת על ידי sing-box, הערך של `auth_user` מושווה לערך של `users.username` ב־`masque-server` ‏(HTTP), ב־`ikev2-server` ‏(EAP-MSCHAPv2) וב־`openvpn-server` ‏(TLS עם שם משתמש וסיסמה).
 
 #### protocol
 

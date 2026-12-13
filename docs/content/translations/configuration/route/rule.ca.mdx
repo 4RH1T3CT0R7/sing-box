@@ -259,7 +259,9 @@ Sense límit si és buit.
 
 #### auth_user
 
-Nom d’usuari; consulta cada entrada per obtenir més detalls.
+Comprova si coincideix el nom de l’usuari autenticat. Consulta cada entrada per obtenir més detalls.
+
+Per al trànsit encaminat per sing-box, `auth_user` es compara amb `users.username` a `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) i `openvpn-server` (TLS amb nom d’usuari i contrasenya).
 
 #### protocol
 

@@ -4,6 +4,12 @@ title: Servidor OpenVPN
 
 <Callout type="info" title="Desde sing-box 1.14.0" />
 
+<Callout type="info" title="Cambios en sing-box 1.15.0">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
 ## Estructura [#structure]
 
 ```json
@@ -21,15 +27,16 @@ title: Servidor OpenVPN
   "remote": "",
   "remote_port": 0,
   "max_clients": 1024,
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "peer_address": "",
   "peer_address_ipv6": "",
   "topology": "subnet",
   "duplicate_cn": false,
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "static_key": [],
@@ -223,6 +230,20 @@ Nombre de usuario.
 ### users.password
 
 Contraseña.
+
+### users.address
+
+<Callout type="info" title="Desde sing-box 1.15.0" />
+
+Uno o más prefijos CIDR reservados para este usuario. Cada prefijo debe estar dentro de una de las redes de túnel definidas en [address](#address). Los prefijos reservados a los usuarios no deben superponerse.
+
+El servidor asigna direcciones individuales. Usa `/32` o `/128` para reservar una sola dirección. Cada sesión simultánea necesita una dirección distinta.
+
+El grupo de direcciones compartido excluye todos los prefijos reservados. El servidor solo lo usa para las versiones de IP que no figuran en `users.address` para este usuario.
+
+Reservar direcciones no anuncia rutas ni otorga acceso a otras redes.
+
+Con `net30`, solo se puede asignar al cliente la tercera dirección de cada bloque `/30`, por ejemplo, `10.8.0.6` en `10.8.0.4/30`.
 
 ### static_key
 

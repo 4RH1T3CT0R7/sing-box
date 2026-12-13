@@ -259,7 +259,9 @@ Nije ograničeno ako je prazno.
 
 #### auth_user
 
-Korisničko ime; pojedinosti potražite u dokumentaciji pojedine dolazne veze.
+Usporedba s korisničkim imenom potvrđenim pri autentifikaciji. Pojedinosti potražite u dokumentaciji odgovarajuće ulazne veze.
+
+Za promet koji usmjerava sing-box, `auth_user` uspoređuje se s vrijednošću `users.username` na krajnjim točkama `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) i `openvpn-server` (TLS s korisničkim imenom i lozinkom).
 
 #### protocol
 

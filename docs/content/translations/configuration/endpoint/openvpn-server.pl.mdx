@@ -4,6 +4,12 @@ title: Serwer OpenVPN
 
 <Callout type="info" title="Od sing-box 1.14.0" />
 
+<Callout type="info" title="Zmiany w sing-box 1.15.0">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
 ## Struktura [#structure]
 
 ```json
@@ -21,15 +27,16 @@ title: Serwer OpenVPN
   "remote": "",
   "remote_port": 0,
   "max_clients": 1024,
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "peer_address": "",
   "peer_address_ipv6": "",
   "topology": "subnet",
   "duplicate_cn": false,
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "static_key": [],
@@ -224,6 +231,20 @@ Nazwa użytkownika.
 ### users.password
 
 Hasło.
+
+### users.address
+
+<Callout type="info" title="Od sing-box 1.15.0" />
+
+Co najmniej jeden prefiks CIDR zarezerwowany dla tego użytkownika. Każdy prefiks musi mieścić się w jednej z sieci tunelowych określonych w [address](#address). Prefiksy zarezerwowane dla użytkowników nie mogą się pokrywać.
+
+Serwer przydziela pojedyncze adresy. Aby zarezerwować jeden adres, użyj `/32` lub `/128`. Jednoczesne sesje wymagają osobnych adresów.
+
+Wspólna pula nie obejmuje żadnego z zarezerwowanych prefiksów. Serwer korzysta z niej tylko dla wersji IP, których nie uwzględniono w polu `users.address` tego użytkownika.
+
+Rezerwacja adresów nie powoduje rozgłaszania tras ani nie zapewnia dostępu do innych sieci.
+
+W trybie `net30` klientowi można przydzielić tylko trzeci adres z każdego bloku `/30`, na przykład `10.8.0.6` z bloku `10.8.0.4/30`.
 
 ### static_key
 

@@ -259,7 +259,9 @@ tagهای [ورودی](/configuration/inbound/).
 
 #### auth_user
 
-نام کاربری؛ برای جزئیات، هر ورودی را ببینید.
+نام کاربری احرازهویت‌شده را تطبیق می‌دهد. برای جزئیات، مستندات هر ورودی را ببینید.
+
+برای ترافیکی که sing-box مسیریابی می‌کند، `auth_user` با مقدار `users.username` در `masque-server` ‏(HTTP)، `ikev2-server` ‏(EAP-MSCHAPv2) و `openvpn-server` ‏(TLS با نام کاربری و گذرواژه) تطبیق داده می‌شود.
 
 #### protocol
 

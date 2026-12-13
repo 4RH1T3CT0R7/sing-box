@@ -18,13 +18,14 @@ L’endpoint `masque-server` è un server di proxy IP su HTTP ([RFC 9484](https:
   "version": [],
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "tls": {},
   "path": "",
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "advertise_routes": [],
   "system": false,
   "name": "",
@@ -62,6 +63,16 @@ Per impostazione predefinita vengono usate tutte le versioni.
 Utenti HTTP, verificati tramite l’intestazione `Authorization`.
 
 Se vuoto, non è richiesta alcuna autenticazione.
+
+### users.address
+
+Uno o più prefissi CIDR riservati a questo utente. Ogni prefisso deve rientrare in una delle reti del tunnel specificate in [address](#address). I prefissi degli utenti non devono sovrapporsi.
+
+Il server assegna singoli indirizzi. Usa `/32` o `/128` per riservare un solo indirizzo. Le sessioni simultanee richiedono indirizzi distinti.
+
+Il pool condiviso esclude tutti i prefissi riservati. Il server lo usa solo per le versioni IP non specificate in `users.address` per questo utente.
+
+La prenotazione di indirizzi non comporta l'annuncio di rotte né concede l'accesso ad altre reti.
 
 ### tls
 

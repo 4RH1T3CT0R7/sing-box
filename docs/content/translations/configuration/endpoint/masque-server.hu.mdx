@@ -18,13 +18,14 @@ A `masque-server` végpont egy HTTP feletti IP-proxyzás ([RFC 9484](https://dat
   "version": [],
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "tls": {},
   "path": "",
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "advertise_routes": [],
   "system": false,
   "name": "",
@@ -62,6 +63,16 @@ A `3` verzióhoz TLS szükséges.
 HTTP-felhasználók, az `Authorization` fejléc alapján ellenőrizve.
 
 Ha üres, nincs szükség hitelesítésre.
+
+### users.address
+
+A felhasználó számára fenntartott egy vagy több CIDR-előtag. Minden előtagnak az [address](#address) mezőben megadott alagúthálózatok egyikébe kell tartoznia. A felhasználói előtagok nem fedhetik át egymást.
+
+A kiszolgáló egyedi címeket oszt ki. Egyetlen cím lefoglalásához használja a `/32` vagy a `/128` előtaghosszt. Az egyidejű munkamenetekhez külön címek szükségesek.
+
+A közös címkészlet nem tartalmazza a fenntartott előtagokat. A kiszolgáló csak azokhoz az IP-verziókhoz használja, amelyek nem szerepelnek a felhasználó `users.address` mezőjében.
+
+A címek lefoglalása nem hirdet útvonalakat, és nem ad hozzáférést más hálózatokhoz.
 
 ### tls
 

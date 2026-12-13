@@ -259,7 +259,9 @@ Nelimitat dacă este gol.
 
 #### auth_user
 
-Nume de utilizator; consultați fiecare intrare pentru detalii.
+Verifică dacă numele utilizatorului autentificat corespunde valorii specificate. Pentru detalii, consultați descrierea fiecărei intrări.
+
+Pentru traficul rutat de sing-box, `auth_user` verifică valoarea câmpului `users.username` pe `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) și `openvpn-server` (TLS cu nume de utilizator și parolă).
 
 #### protocol
 

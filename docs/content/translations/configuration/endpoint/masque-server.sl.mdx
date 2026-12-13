@@ -18,13 +18,14 @@ Končna točka `masque-server` je strežnik za posredovanje IP prek HTTP ([RFC 9
   "version": [],
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "tls": {},
   "path": "",
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "advertise_routes": [],
   "system": false,
   "name": "",
@@ -62,6 +63,16 @@ Za `3` je potreben TLS.
 Uporabniki HTTP, preverjeni z glavo `Authorization`.
 
 Če je prazno, overjanje ni potrebno.
+
+### users.address
+
+Ena ali več predpon CIDR, rezerviranih za tega uporabnika. Vsaka predpona mora biti v celoti znotraj enega od omrežij tunela, navedenih v polju [address](#address). Predpone, rezervirane za uporabnike, se ne smejo prekrivati.
+
+Strežnik dodeljuje posamezne naslove. Za rezervacijo enega naslova uporabite `/32` ali `/128`. Sočasne seje potrebujejo ločene naslove.
+
+Skupni nabor naslovov ne vključuje nobene rezervirane predpone. Strežnik ga uporablja samo za različice IP, ki niso navedene v polju `users.address` tega uporabnika.
+
+Rezervacija naslovov ne oglašuje poti in ne omogoča dostopa do drugih omrežij.
 
 ### tls
 

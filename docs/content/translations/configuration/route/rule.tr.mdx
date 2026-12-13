@@ -259,7 +259,9 @@ Boş bırakılırsa sınırlandırılmaz.
 
 #### auth_user
 
-Kullanıcı adı; ayrıntılar için ilgili gelen bağlantıya bakın.
+Kimliği doğrulanmış kullanıcı adıyla eşleşir. Ayrıntılar için ilgili gelen bağlantının açıklamasına bakın.
+
+sing-box tarafından yönlendirilen trafikte `auth_user`, `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) ve `openvpn-server` (kullanıcı adı ve parolayla TLS) için `users.username` alanıyla eşleşir.
 
 #### protocol
 

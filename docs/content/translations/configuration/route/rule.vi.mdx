@@ -259,7 +259,9 @@ Không giới hạn nếu để trống.
 
 #### auth_user
 
-Tên người dùng, xem từng inbound để biết chi tiết.
+Đối chiếu tên người dùng đã xác thực. Xem từng inbound để biết chi tiết.
+
+Đối với lưu lượng do sing-box định tuyến, `auth_user` đối chiếu trường `users.username` của `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) và `openvpn-server` (TLS với tên người dùng và mật khẩu).
 
 #### protocol
 

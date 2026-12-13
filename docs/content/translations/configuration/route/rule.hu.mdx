@@ -259,7 +259,9 @@ Ha egy szabálykészlet csak egyetlen alapértelmezett szabályt tartalmaz `inve
 
 #### auth_user
 
-Felhasználónév; részletekért lásd az egyes inboundokat.
+Egyeztetés a hitelesített felhasználónévvel. A részleteket lásd az adott bejövő kapcsolat leírásában.
+
+A sing-box által irányított forgalomnál az `auth_user` a `users.username` értékét vizsgálja a `masque-server` (HTTP), az `ikev2-server` (EAP-MSCHAPv2) és az `openvpn-server` (TLS felhasználónévvel és jelszóval) végpontokon.
 
 #### protocol
 

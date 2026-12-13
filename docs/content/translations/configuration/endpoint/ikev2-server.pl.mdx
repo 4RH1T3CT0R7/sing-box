@@ -27,8 +27,9 @@ Punkt końcowy `ikev2-server` to serwer IKEv2/IPsec ([RFC 7296](https://datatrac
   "pre_shared_key": "",
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "client_certificate": [],
@@ -43,7 +44,7 @@ Punkt końcowy `ikev2-server` to serwer IKEv2/IPsec ([RFC 7296](https://datatrac
   "dpd_interval": "2m",
   "ike_lifetime": "4h",
   "child_lifetime": "2h",
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "advertise_routes": [],
   "dns": [],
   "split_dns_domains": [],
@@ -147,6 +148,16 @@ Należy ustawić co najmniej jedno z pól: `pre_shared_key`, `users`, `client_ce
 Akceptuje użytkowników EAP-MSCHAPv2.
 
 Wymaga certyfikatu serwera.
+
+### users.address
+
+Co najmniej jeden prefiks CIDR zarezerwowany dla tego użytkownika. Każdy prefiks musi mieścić się w jednej z sieci tunelowych określonych w [address](#address). Prefiksy zarezerwowane dla użytkowników nie mogą się pokrywać.
+
+Serwer przydziela pojedyncze adresy. Aby zarezerwować jeden adres, użyj `/32` lub `/128`. Jednoczesne sesje wymagają osobnych adresów.
+
+Wspólna pula nie obejmuje żadnego z zarezerwowanych prefiksów. Serwer korzysta z niej tylko dla wersji IP, których nie uwzględniono w polu `users.address` tego użytkownika.
+
+Rezerwacja adresów nie powoduje rozgłaszania tras ani nie zapewnia dostępu do innych sieci.
 
 ### client_certificate
 

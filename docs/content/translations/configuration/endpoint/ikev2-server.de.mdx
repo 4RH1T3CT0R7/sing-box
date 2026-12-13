@@ -27,8 +27,9 @@ Der `ikev2-server`-Endpunkt ist ein IKEv2/IPsec-Server ([RFC 7296](https://datat
   "pre_shared_key": "",
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "client_certificate": [],
@@ -43,7 +44,7 @@ Der `ikev2-server`-Endpunkt ist ein IKEv2/IPsec-Server ([RFC 7296](https://datat
   "dpd_interval": "2m",
   "ike_lifetime": "4h",
   "child_lifetime": "2h",
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "advertise_routes": [],
   "dns": [],
   "split_dns_domains": [],
@@ -147,6 +148,16 @@ Mindestens eines von `pre_shared_key`, `users`, `client_certificate` oder `clien
 Akzeptiert EAP-MSCHAPv2-Benutzer:innen.
 
 Erfordert ein Serverzertifikat.
+
+### users.address
+
+Ein oder mehrere CIDR-Präfixe, die für diesen Benutzer reserviert sind. Jedes Präfix muss innerhalb eines der unter [address](#address) angegebenen Tunnelnetze liegen. Die Benutzerpräfixe dürfen sich nicht überschneiden.
+
+Der Server weist einzelne Adressen zu. Mit `/32` oder `/128` reservierst du eine einzelne Adresse. Gleichzeitige Sitzungen benötigen jeweils eine eigene Adresse.
+
+Der gemeinsame Adresspool schließt alle reservierten Präfixe aus. Der Server verwendet ihn nur für IP-Versionen, die im `users.address` dieses Benutzers fehlen.
+
+Das Reservieren von Adressen kündigt keine Routen an und gewährt keinen Zugriff auf andere Netzwerke.
 
 ### client_certificate
 

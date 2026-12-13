@@ -259,7 +259,9 @@ Wenn leer, unbegrenzt.
 
 #### auth_user
 
-Benutzername; Details findest du beim jeweiligen Inbound.
+Prüft den authentifizierten Benutzernamen. Details findest du beim jeweiligen Inbound.
+
+Bei Datenverkehr, den sing-box routet, wird `auth_user` mit `users.username` abgeglichen. Dies gilt für `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) und `openvpn-server` (TLS mit Benutzername und Passwort).
 
 #### protocol
 

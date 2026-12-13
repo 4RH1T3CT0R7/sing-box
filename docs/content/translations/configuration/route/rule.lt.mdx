@@ -259,7 +259,9 @@ Jei tuščia – neribojama.
 
 #### auth_user
 
-Naudotojo vardas; išsamiau žr. kiekvieną įeinantįjį ryšį.
+Tikrinama, ar sutampa autentifikuoto naudotojo vardas. Daugiau informacijos pateikiama kiekvieno įeinančiojo ryšio apraše.
+
+Kai srautą maršrutizuoja sing-box, `auth_user` tikrina, ar sutampa `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) ir `openvpn-server` (TLS su naudotojo vardu ir slaptažodžiu) lauko `users.username` reikšmė.
 
 #### protocol
 

@@ -259,7 +259,9 @@ Nessun limite se vuoto.
 
 #### auth_user
 
-Nome utente, vedi ciascun inbound per i dettagli.
+Verifica la corrispondenza con il nome utente autenticato. Per i dettagli, consulta la documentazione di ciascun inbound.
+
+Per il traffico instradato da sing-box, `auth_user` verifica la corrispondenza con `users.username` su `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) e `openvpn-server` (TLS con nome utente e password).
 
 #### protocol
 

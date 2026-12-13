@@ -259,7 +259,9 @@ Aucune limite si ce champ est vide.
 
 #### auth_user
 
-Nom d’utilisateur ; voir chaque entrant pour plus de détails.
+Compare le nom d’utilisateur authentifié. Pour plus de détails, consultez la documentation de chaque entrant.
+
+Pour le trafic routé par sing-box, `auth_user` est comparé à la valeur de `users.username` dans `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) et `openvpn-server` (TLS avec nom d’utilisateur et mot de passe).
 
 #### protocol
 

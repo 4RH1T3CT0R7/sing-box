@@ -4,6 +4,12 @@ title: سرور OpenVPN
 
 <Callout type="info" title="از sing-box 1.14.0" />
 
+<Callout type="info" title="تغییرات در sing-box 1.15.0">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
 ## ساختار [#structure]
 
 ```json
@@ -21,15 +27,16 @@ title: سرور OpenVPN
   "remote": "",
   "remote_port": 0,
   "max_clients": 1024,
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "peer_address": "",
   "peer_address_ipv6": "",
   "topology": "subnet",
   "duplicate_cn": false,
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "static_key": [],
@@ -223,6 +230,20 @@ MTU رابط OpenVPN.
 ### users.password
 
 گذرواژه.
+
+### users.address
+
+<Callout type="info" title="از sing-box 1.15.0" />
+
+یک یا چند پیشوند CIDR که برای این کاربر رزرو می‌شوند. هر پیشوند باید در محدودهٔ یکی از شبکه‌های تونل تعریف‌شده در [address](#address) باشد. پیشوندهای رزروشده برای کاربران نباید هم‌پوشانی داشته باشند.
+
+سرور نشانی‌ها را به‌صورت تکی اختصاص می‌دهد. برای رزرو یک نشانی از `/32` یا `/128` استفاده کنید. هر نشست هم‌زمان به نشانی جداگانه‌ای نیاز دارد.
+
+همهٔ پیشوندهای رزروشده از مخزن مشترک نشانی‌ها کنار گذاشته می‌شوند. سرور فقط برای نسخه‌هایی از IP که در `users.address` این کاربر نیامده‌اند از مخزن مشترک استفاده می‌کند.
+
+رزرو نشانی‌ها باعث اعلام مسیرها یا اعطای دسترسی به شبکه‌های دیگر نمی‌شود.
+
+در توپولوژی `net30` فقط نشانی سوم هر بلوک `/30` را می‌توان به کلاینت اختصاص داد، برای نمونه `10.8.0.6` در بلوک `10.8.0.4/30`.
 
 ### static_key
 

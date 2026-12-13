@@ -4,6 +4,12 @@ title: OpenVPN-Server
 
 <Callout type="info" title="Seit sing-box 1.14.0" />
 
+<Callout type="info" title="Änderungen in sing-box 1.15.0">
+
+- ➕ [users.address](#usersaddress)
+
+</Callout>
+
 ## Struktur [#structure]
 
 ```json
@@ -21,15 +27,16 @@ title: OpenVPN-Server
   "remote": "",
   "remote_port": 0,
   "max_clients": 1024,
-  "address": [],
+  "address": ["10.8.0.1/24"],
   "peer_address": "",
   "peer_address_ipv6": "",
   "topology": "subnet",
   "duplicate_cn": false,
   "users": [
     {
-      "username": "",
-      "password": ""
+      "username": "alice",
+      "password": "",
+      "address": ["10.8.0.16/28"]
     }
   ],
   "static_key": [],
@@ -224,6 +231,20 @@ Benutzername.
 ### users.password
 
 Passwort.
+
+### users.address
+
+<Callout type="info" title="Seit sing-box 1.15.0" />
+
+Ein oder mehrere CIDR-Präfixe, die für diesen Benutzer reserviert sind. Jedes Präfix muss innerhalb eines der unter [address](#address) angegebenen Tunnelnetze liegen. Die Benutzerpräfixe dürfen sich nicht überschneiden.
+
+Der Server weist einzelne Adressen zu. Mit `/32` oder `/128` reservierst du eine einzelne Adresse. Gleichzeitige Sitzungen benötigen jeweils eine eigene Adresse.
+
+Der gemeinsame Adresspool schließt alle reservierten Präfixe aus. Der Server verwendet ihn nur für IP-Versionen, die im `users.address` dieses Benutzers fehlen.
+
+Das Reservieren von Adressen kündigt keine Routen an und gewährt keinen Zugriff auf andere Netzwerke.
+
+Bei `net30` kann einem Client nur die dritte Adresse jedes `/30`-Blocks zugewiesen werden, etwa `10.8.0.6` in `10.8.0.4/30`.
 
 ### static_key
 

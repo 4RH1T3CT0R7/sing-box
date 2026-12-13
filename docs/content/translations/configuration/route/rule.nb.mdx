@@ -259,7 +259,9 @@ Ikke begrenset hvis feltet er tomt.
 
 #### auth_user
 
-Brukernavn, se den enkelte inbound for detaljer.
+Sjekk om det autentiserte brukernavnet samsvarer. Se den enkelte inbound for detaljer.
+
+For trafikk som rutes av sing-box, sjekker `auth_user` om brukernavnet samsvarer med `users.username` på `masque-server` (HTTP), `ikev2-server` (EAP-MSCHAPv2) og `openvpn-server` (TLS med brukernavn og passord).
 
 #### protocol
 
