@@ -35,7 +35,7 @@ title: DNS
     "disable_expire": false,
     "independent_cache": false,
     "cache_capacity": 0,
-    "optimistic": false, // or {}
+    "optimistic": false, // หรือ {}
     "timeout": "",
     "reverse_mapping": false,
     "client_subnet": "",
@@ -89,8 +89,6 @@ tag ของเซิร์ฟเวอร์ DNS เริ่มต้น
 
 #### cache_capacity
 
-<Callout type="info" title="ตั้งแต่ sing-box 1.11.0" />
-
 ความจุของแคช LRU
 
 ค่าที่น้อยกว่า 1024 จะถูกละเว้น
@@ -141,8 +139,6 @@ timeout เริ่มต้นสำหรับแต่ละคำขอ DN
 เกิดปัญหาในสภาพแวดล้อมอย่าง macOS ที่ระบบทำพร็อกซีและแคช DNS เอง
 
 #### client_subnet
-
-<Callout type="info" title="ตั้งแต่ sing-box 1.9.0" />
 
 เพิ่มเรคคอร์ดเสริม OPT `edns0-subnet` พร้อมพรีฟิกซ์ IP ที่ระบุในทุกคำขอโดยค่าเริ่มต้น
 

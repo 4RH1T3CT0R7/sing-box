@@ -35,7 +35,7 @@ title: DNS
     "disable_expire": false,
     "independent_cache": false,
     "cache_capacity": 0,
-    "optimistic": false, // or {}
+    "optimistic": false, // или {}
     "timeout": "",
     "reverse_mapping": false,
     "client_subnet": "",
@@ -89,8 +89,6 @@ title: DNS
 
 #### cache_capacity
 
-<Callout type="info" title="От sing-box 1.11.0" />
-
 Капацитет на LRU кеша.
 
 Стойности под 1024 се игнорират.
@@ -141,8 +139,6 @@ title: DNS
 проблематичен в среди като macOS, където DNS се проксира и кешира от системата.
 
 #### client_subnet
-
-<Callout type="info" title="От sing-box 1.9.0" />
 
 По подразбиране добавя към всяка заявка допълнителен OPT запис `edns0-subnet` с посочения IP префикс.
 

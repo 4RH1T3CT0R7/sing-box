@@ -89,8 +89,6 @@ Make each DNS server's cache independent for special purposes. If enabled, will 
 
 #### cache_capacity
 
-<Callout type="info" title="Since sing-box 1.11.0" />
-
 LRU cache capacity.
 
 Value less than 1024 will be ignored.
@@ -141,8 +139,6 @@ Since this process relies on the act of resolving domain names by an application
 problematic in environments such as macOS, where DNS is proxied and cached by the system.
 
 #### client_subnet
-
-<Callout type="info" title="Since sing-box 1.9.0" />
 
 Append a `edns0-subnet` OPT extra record with the specified IP prefix to every query by default.
 

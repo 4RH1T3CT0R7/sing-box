@@ -35,7 +35,7 @@ title: DNS
     "disable_expire": false,
     "independent_cache": false,
     "cache_capacity": 0,
-    "optimistic": false, // or {}
+    "optimistic": false, // veya {}
     "timeout": "",
     "reverse_mapping": false,
     "client_subnet": "",
@@ -89,8 +89,6 @@ DNS önbelleğinin süre dolumunu devre dışı bırakır.
 
 #### cache_capacity
 
-<Callout type="info" title="sing-box 1.11.0 sürümünden itibaren" />
-
 LRU önbellek kapasitesi.
 
 1024’ten küçük değerler yok sayılır.
@@ -141,8 +139,6 @@ Bu süreç, uygulamanın istek yapmadan önce alan adını çözümlemesine daya
 önbelleğe alındığı macOS gibi ortamlarda sorun çıkarabilir.
 
 #### client_subnet
-
-<Callout type="info" title="sing-box 1.9.0 sürümünden itibaren" />
 
 Varsayılan olarak her sorguya, belirtilen IP önekiyle bir `edns0-subnet` OPT ek kaydı ekler.
 

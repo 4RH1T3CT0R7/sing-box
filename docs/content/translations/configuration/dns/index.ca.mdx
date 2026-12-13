@@ -35,7 +35,7 @@ title: DNS
     "disable_expire": false,
     "independent_cache": false,
     "cache_capacity": 0,
-    "optimistic": false, // or {}
+    "optimistic": false, // o {}
     "timeout": "",
     "reverse_mapping": false,
     "client_subnet": "",
@@ -89,8 +89,6 @@ Fa que la memòria cau de cada servidor DNS sigui independent per a usos especia
 
 #### cache_capacity
 
-<Callout type="info" title="Des de sing-box 1.11.0" />
-
 Capacitat de la memòria cau LRU.
 
 Els valors inferiors a 1024 s’ignoren.
@@ -141,8 +139,6 @@ Com que aquest procés depèn que una aplicació resolgui noms de domini abans d
 problemàtic en entorns com el macOS, on el sistema redirigeix i emmagatzema en memòria cau el DNS.
 
 #### client_subnet
-
-<Callout type="info" title="Des de sing-box 1.9.0" />
 
 Afegeix per defecte un registre extra OPT `edns0-subnet` amb el prefix IP especificat a cada consulta.
 

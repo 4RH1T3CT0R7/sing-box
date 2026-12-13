@@ -35,7 +35,7 @@ title: DNS
     "disable_expire": false,
     "independent_cache": false,
     "cache_capacity": 0,
-    "optimistic": false, // or {}
+    "optimistic": false, // ali {}
     "timeout": "",
     "reverse_mapping": false,
     "client_subnet": "",
@@ -89,8 +89,6 @@ Za posebne namene naredi predpomnilnik vsakega strežnika DNS neodvisen. Če je 
 
 #### cache_capacity
 
-<Callout type="info" title="Od različice sing-box 1.11.0" />
-
 Zmogljivost predpomnilnika LRU.
 
 Vrednosti, manjše od 1024, se prezrejo.
@@ -141,8 +139,6 @@ Ker ta postopek temelji na tem, da aplikacija razreši ime domene, preden pošlj
 problematičen v okoljih, kot je macOS, kjer sistem DNS posreduje prek proxyja in predpomni.
 
 #### client_subnet
-
-<Callout type="info" title="Od različice sing-box 1.9.0" />
 
 Privzeto vsaki poizvedbi doda dodatni zapis OPT `edns0-subnet` z navedeno predpono IP.
 

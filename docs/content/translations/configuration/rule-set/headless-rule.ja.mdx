@@ -26,8 +26,6 @@ title: ヘッドレスルール
 
 ### 構造
 
-<Callout type="info" title="sing-box 1.8.0以降" />
-
 ```json
 {
   "rules": [
@@ -137,7 +135,7 @@ title: ヘッドレスルール
 (`domain` || `domain_suffix` || `domain_keyword` || `domain_regex` || `ip_cidr`) &&  
 (`port` || `port_range`) &&  
 (`source_port` || `source_port_range`) &&  
-`other fields`
+`その他のフィールド`
 
 </Callout>
 
@@ -226,8 +224,6 @@ Linux、Windows、およびmacOSでのみサポートされます。
 
 #### process_path_regex
 
-<Callout type="info" title="sing-box 1.10.0以降" />
-
 <Callout type="info">
 
 Linux、Windows、およびmacOSでのみサポートされます。
@@ -248,8 +244,6 @@ Androidパッケージ名にマッチします。
 
 #### network_type
 
-<Callout type="info" title="sing-box 1.11.0以降" />
-
 <Callout type="info">
 
 AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
@@ -262,8 +256,6 @@ AndroidおよびAppleプラットフォームのグラフィカルクライア�
 
 #### network_is_expensive
 
-<Callout type="info" title="sing-box 1.11.0以降" />
-
 <Callout type="info">
 
 AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
@@ -273,8 +265,6 @@ AndroidおよびAppleプラットフォームのグラフィカルクライア�
 ネットワークが従量制（Android）とみなされる場合、またはモバイル通信やインターネット共有などの高コスト（Appleプラットフォーム）とみなされる場合にマッチします。
 
 #### network_is_constrained
-
-<Callout type="info" title="sing-box 1.11.0以降" />
 
 <Callout type="info">
 
@@ -286,8 +276,6 @@ Appleプラットフォームのグラフィカルクライアントでのみサ
 
 #### network_interface_address
 
-<Callout type="info" title="sing-box 1.13.0以降" />
-
 <Callout type="info">
 
 AndroidおよびAppleプラットフォームのグラフィカルクライアントでのみサポートされます。
@@ -297,8 +285,6 @@ AndroidおよびAppleプラットフォームのグラフィカルクライア�
 ネットワークインターフェイス（値は`network_type`と同じ）のアドレスにマッチします。
 
 #### default_interface_address
-
-<Callout type="info" title="sing-box 1.13.0以降" />
 
 <Callout type="info">
 

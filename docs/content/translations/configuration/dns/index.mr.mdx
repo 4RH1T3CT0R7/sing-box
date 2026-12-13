@@ -35,7 +35,7 @@ title: DNS
     "disable_expire": false,
     "independent_cache": false,
     "cache_capacity": 0,
-    "optimistic": false, // or {}
+    "optimistic": false, // किंवा {}
     "timeout": "",
     "reverse_mapping": false,
     "client_subnet": "",
@@ -89,8 +89,6 @@ DNS कॅशेची मुदत संपणे अक्षम करा.
 
 #### cache_capacity
 
-<Callout type="info" title="sing-box 1.11.0 पासून" />
-
 LRU कॅशे क्षमता.
 
 1024 पेक्षा कमी मूल्य दुर्लक्षित केले जाईल.
@@ -141,8 +139,6 @@ LRU कॅशे क्षमता.
 macOS सारख्या वातावरणात, जिथे सिस्टम DNS प्रॉक्सी आणि कॅशे करते, समस्या येऊ शकते.
 
 #### client_subnet
-
-<Callout type="info" title="sing-box 1.9.0 पासून" />
 
 डिफॉल्टनुसार प्रत्येक क्वेरीमध्ये दिलेल्या IP प्रीफिक्ससह `edns0-subnet` OPT अतिरिक्त रेकॉर्ड जोडा.
 

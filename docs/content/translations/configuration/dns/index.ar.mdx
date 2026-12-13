@@ -35,7 +35,7 @@ title: DNS
     "disable_expire": false,
     "independent_cache": false,
     "cache_capacity": 0,
-    "optimistic": false, // or {}
+    "optimistic": false, // أو {}
     "timeout": "",
     "reverse_mapping": false,
     "client_subnet": "",
@@ -89,8 +89,6 @@ title: DNS
 
 #### cache_capacity
 
-<Callout type="info" title="منذ sing-box 1.11.0" />
-
 سعة ذاكرة التخزين المؤقت LRU.
 
 سيتم تجاهل القيم الأقل من 1024.
@@ -141,8 +139,6 @@ title: DNS
 مشكِلة في بيئات مثل macOS، حيث يقوم النظام بتمرير DNS عبر وكيل وتخزينه مؤقتًا.
 
 #### client_subnet
-
-<Callout type="info" title="منذ sing-box 1.9.0" />
 
 إلحاق سجل OPT إضافي من نوع `edns0-subnet` بالبادئة المحددة لعنوان IP بكل استعلام افتراضيًا.
 

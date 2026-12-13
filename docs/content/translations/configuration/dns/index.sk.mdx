@@ -35,7 +35,7 @@ title: DNS
     "disable_expire": false,
     "independent_cache": false,
     "cache_capacity": 0,
-    "optimistic": false, // or {}
+    "optimistic": false, // alebo {}
     "timeout": "",
     "reverse_mapping": false,
     "client_subnet": "",
@@ -89,8 +89,6 @@ Zabezpečí, aby bola vyrovnávacia pamäť každého servera DNS nezávislá na
 
 #### cache_capacity
 
-<Callout type="info" title="Od sing-box 1.11.0" />
-
 Kapacita vyrovnávacej pamäte LRU.
 
 Hodnota menšia ako 1024 sa ignoruje.
@@ -141,8 +139,6 @@ Keďže tento proces sa spolieha na to, že aplikácia preloží názvy domén p
 problematický v prostrediach, ako je macOS, kde systém DNS sprostredkúva a ukladá do vyrovnávacej pamäte.
 
 #### client_subnet
-
-<Callout type="info" title="Od sing-box 1.9.0" />
 
 Predvolene pripojí ku každému dopytu doplnkový záznam OPT `edns0-subnet` so zadaným IP prefixom.
 
